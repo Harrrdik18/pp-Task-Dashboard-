@@ -1,5 +1,5 @@
 import { Box, Paper, Typography, useTheme } from '@mui/material';
-import { Droppable } from '@hello-pangea/dnd';
+import { Droppable, Draggable } from '@hello-pangea/dnd';
 import type { Status, Task } from '../../types/task';
 import TaskCard from './TaskCard';
 import { useNavigate } from 'react-router-dom';
@@ -85,13 +85,19 @@ export default function Column({ status, tasks, count }: ColumnProps) {
             }}
           >
             {tasks.map((task, i) => (
-              <div
-                key={task.id}
-                data-testid={`task-card-${task.id}`}
-                onClick={() => navigate(`/task/${task.id}`)}
-              >
-                <TaskCard task={task} onClick={() => {}} index={i} />
-              </div>
+              <Draggable key={task.id} draggableId={task.id} index={i}>
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.draggableProps}
+                    {...provided.dragHandleProps}
+                    data-testid={`task-card-${task.id}`}
+                    onClick={() => navigate(`/task/${task.id}`)}
+                  >
+                    <TaskCard task={task} onClick={() => {}} index={i} />
+                  </div>
+                )}
+              </Draggable>
             ))}
             {provided.placeholder}
           </Box>
